@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forensic DNA Lab — Gel Electrophoresis | Unit 8 · SFS3.e</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:#0a0f14;}
+body{
+  font-family:'Rajdhani',sans-serif;
+  background:#0a0f14;
+  color:#c8d8e8;
+  min-height:100vh;
+}
+
+.lab-header{
+  background:#0d1520;
+  border-bottom:1px solid #1a3050;
+  padding:12px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.lab-title{
+  font-family:'Share Tech Mono',monospace;
+  font-size:13px;
+  color:#44aaff;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+}
+.lab-subtitle{font-size:12px;color:#456;margin-top:2px;font-family:'Share Tech Mono',monospace;}
+.status-bar{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  color:#22aa44;
+  background:#0d1f0d;
+  border:1px solid #1a4020;
+  border-radius:4px;
+  padding:4px 10px;
+}
+
+.main{display:flex;gap:0;min-height:calc(100vh - 52px);}
+
+.panel-left{
+  width:240px;
+  flex-shrink:0;
+  background:#0d1520;
+  border-right:1px solid #1a3050;
+  padding:16px;
+}
+.panel-center{
+  flex:1;
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.panel-right{
+  width:220px;
+  flex-shrink:0;
+  background:#0d1520;
+  border-left:1px solid #1a3050;
+  padding:16px;
+  overflow-y:auto;
+}
+
+.section-label{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;
+  color:#44aaff;
+  text-transform:uppercase;
+  letter-spacing:0.12em;
+  margin-bottom:10px;
+  border-bottom:1px solid #1a3050;
+  padding-bottom:6px;
+}
+
+.sample-item{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 8px;
+  border-radius:4px;
+  border:1px solid #1a3050;
+  margin-bottom:6px;
+  cursor:pointer;
+  transition:all 0.15s;
+  background:#0a0f14;
+}
+.sample-item:hover{border-color:#2a5080;background:#0f1a26;}
+.sample-item.loaded{border-color:#1a5a30;background:#0a1f12;}
+.sample-item.loaded .sample-dot{background:#22aa44;}
+.sample-dot{width:10px;height:10px;border-radius:50%;background:#2a4060;flex-shrink:0;transition:background 0.2s;}
+.sample-name{font-size:13px;font-weight:500;color:#a8c8e8;}
+.sample-desc{font-size:11px;color:#456;margin-top:1px;}
+.load-btn{
+  margin-left:auto;
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;
+  color:#44aaff;
+  background:transparent;
+  border:1px solid #1a4060;
+  border-radius:3px;
+  padding:2px 7px;
+  cursor:pointer;
+}
+.load-btn:hover{background:#1a3050;}
+.load-btn.done{color:#22aa44;border-color:#1a4020;}
+
+.gel-wrap{
+  position:relative;
+  background:#080c10;
+  border:2px solid #1a3050;
+  border-radius:6px;
+  overflow:hidden;
+  width:100%;
+  max-width:520px;
+}
+.gel-top-bar{
+  background:#0d1520;
+  border-bottom:1px solid #1a3050;
+  padding:8px 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  color:#44aaff;
+}
+canvas#gel{display:block;width:100%;}
+.gel-footer{
+  background:#0d1520;
+  border-top:1px solid #1a3050;
+  padding:8px 16px;
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.run-btn{
+  font-family:'Share Tech Mono',monospace;
+  font-size:12px;
+  background:#0a2a40;
+  color:#44aaff;
+  border:1px solid #2a6090;
+  border-radius:4px;
+  padding:6px 16px;
+  cursor:pointer;
+  letter-spacing:0.05em;
+  transition:all 0.15s;
+}
+.run-btn:hover{background:#1a3a50;border-color:#44aaff;}
+.run-btn:disabled{opacity:0.4;cursor:not-allowed;}
+.reset-btn{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  background:transparent;
+  color:#456;
+  border:1px solid #2a3040;
+  border-radius:4px;
+  padding:6px 12px;
+  cursor:pointer;
+}
+.reset-btn:hover{color:#a8c8e8;border-color:#4a5060;}
+.voltage-wrap{display:flex;align-items:center;gap:8px;margin-left:auto;}
+.voltage-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:#456;}
+input[type=range]#voltage{width:70px;accent-color:#44aaff;}
+.voltage-val{font-family:'Share Tech Mono',monospace;font-size:11px;color:#44aaff;min-width:30px;}
+
+.result-box{
+  background:#0a1520;
+  border:1px solid #1a3050;
+  border-radius:5px;
+  padding:12px;
+  margin-bottom:10px;
+  font-size:12px;
+  line-height:1.6;
+  color:#89aac8;
+}
+.result-box.correct{border-color:#1a5a30;background:#0a1f12;color:#55cc88;}
+.result-box.wrong{border-color:#5a1a1a;background:#1f0a0a;color:#cc5555;}
+
+.verdict-btn{
+  width:100%;
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  background:#0a2030;
+  color:#44aaff;
+  border:1px solid #1a4060;
+  border-radius:4px;
+  padding:7px;
+  cursor:pointer;
+  margin-bottom:6px;
+  text-align:left;
+  transition:all 0.15s;
+}
+.verdict-btn:hover{background:#1a3040;border-color:#44aaff;}
+.verdict-btn.selected-correct{background:#0a2a12;border-color:#22aa44;color:#55cc88;}
+.verdict-btn.selected-wrong{background:#2a0a0a;border-color:#aa3333;color:#cc5555;}
+
+.instructions{
+  font-size:12px;
+  color:#456;
+  line-height:1.7;
+  font-family:'Share Tech Mono',monospace;
+  list-style:none;
+  padding:0;
+}
+.instructions li{margin-bottom:4px;padding-left:12px;position:relative;}
+.instructions li::before{content:'›';position:absolute;left:0;color:#44aaff;}
+
+.step-indicator{display:flex;gap:6px;margin-bottom:14px;}
+.step-dot{width:8px;height:8px;border-radius:50%;background:#1a3050;transition:background 0.3s;}
+.step-dot.active{background:#44aaff;}
+.step-dot.done{background:#22aa44;}
+
+#analysisBox{display:none;background:#0d1520;border:1px solid #1a3050;border-radius:5px;padding:12px;margin-top:12px;width:100%;max-width:520px;}
+
+/* Responsive */
+@media(max-width:700px){
+  .main{flex-direction:column;}
+  .panel-left,.panel-right{width:100%;border:none;border-bottom:1px solid #1a3050;}
+  .panel-right{border-bottom:none;border-top:1px solid #1a3050;}
+}
+</style>
+</head>
+<body>
+
+<div class="lab-header">
+  <div>
+    <div class="lab-title">Forensic DNA Lab — Gel Electrophoresis</div>
+    <div class="lab-subtitle">Unit 8 · SFS3.e · DNA Processing &amp; Analysis</div>
+  </div>
+  <div class="status-bar" id="statusBar">● SYSTEM READY</div>
+</div>
+
+<div class="main">
+
+<!-- LEFT PANEL -->
+<div class="panel-left">
+  <div class="section-label">Scenario</div>
+  <div style="font-size:12px;color:#89aac8;line-height:1.6;margin-bottom:16px;">
+    A burglary occurred at a research lab. DNA was recovered from a broken window. You have samples from <strong style="color:#c8d8e8;">3 suspects</strong> and the <strong style="color:#c8d8e8;">crime scene</strong>.<br><br>
+    Load all samples, run the gel, analyze the banding patterns, and identify the perpetrator.
+  </div>
+
+  <div class="section-label">Step 1 — Load Wells</div>
+  <div class="step-indicator">
+    <div class="step-dot active" id="s1"></div>
+    <div class="step-dot" id="s2"></div>
+    <div class="step-dot" id="s3"></div>
+  </div>
+
+  <div class="sample-item">
+    <div class="sample-dot" style="background:#88cc44;"></div>
+    <div>
+      <div class="sample-name">DNA Ladder</div>
+      <div class="sample-desc">Size marker (bp)</div>
+    </div>
+    <button class="load-btn done" disabled>AUTO</button>
+  </div>
+
+  <div class="sample-item" id="item-scene" onclick="loadSample('scene')">
+    <div class="sample-dot" id="dot-scene"></div>
+    <div>
+      <div class="sample-name">Crime Scene</div>
+      <div class="sample-desc">Window sample</div>
+    </div>
+    <button class="load-btn" id="btn-scene">LOAD</button>
+  </div>
+
+  <div class="sample-item" id="item-s1" onclick="loadSample('s1')">
+    <div class="sample-dot" id="dot-s1"></div>
+    <div>
+      <div class="sample-name">Suspect 1</div>
+      <div class="sample-desc">Alex M.</div>
+    </div>
+    <button class="load-btn" id="btn-s1">LOAD</button>
+  </div>
+
+  <div class="sample-item" id="item-s2" onclick="loadSample('s2')">
+    <div class="sample-dot" id="dot-s2"></div>
+    <div>
+      <div class="sample-name">Suspect 2</div>
+      <div class="sample-desc">Jordan R.</div>
+    </div>
+    <button class="load-btn" id="btn-s2">LOAD</button>
+  </div>
+
+  <div class="sample-item" id="item-s3" onclick="loadSample('s3')">
+    <div class="sample-dot" id="dot-s3"></div>
+    <div>
+      <div class="sample-name">Suspect 3</div>
+      <div class="sample-desc">Casey T.</div>
+    </div>
+    <button class="load-btn" id="btn-s3">LOAD</button>
+  </div>
+
+  <div style="margin-top:16px;" class="section-label">How Gel Electrophoresis Works</div>
+  <ul class="instructions">
+    <li>DNA is cut by restriction enzymes into fragments of different sizes</li>
+    <li>Electric current pulls negatively charged DNA toward the positive end</li>
+    <li>Smaller fragments travel farther through the gel matrix</li>
+    <li>Identical band positions = same DNA source</li>
+  </ul>
+</div>
+
+<!-- CENTER PANEL -->
+<div class="panel-center">
+  <div class="gel-wrap">
+    <div class="gel-top-bar">
+      <span>─ NEGATIVE (cathode)</span>
+      <span id="runTimer" style="color:#22aa44;">WAITING FOR SAMPLES</span>
+      <span>POSITIVE (anode) ─</span>
+    </div>
+    <canvas id="gel" width="520" height="340"></canvas>
+    <div class="gel-footer">
+      <button class="run-btn" id="runBtn" onclick="runGel()" disabled>▶ RUN GEL</button>
+      <button class="reset-btn" onclick="resetLab()">↺ RESET</button>
+      <div class="voltage-wrap">
+        <span class="voltage-label">VOLTAGE</span>
+        <input type="range" id="voltage" min="50" max="150" value="100" step="10">
+        <span class="voltage-val" id="voltVal">100V</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="analysisBox">
+    <div class="section-label" style="margin-bottom:8px;">Band Position Analysis</div>
+    <canvas id="analysisCanvas" width="488" height="80"></canvas>
+    <div style="font-size:11px;color:#456;font-family:'Share Tech Mono',monospace;margin-top:8px;">
+      Each row shows band positions for that sample. Identical vertical alignment = matching fragment sizes.
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="panel-right">
+  <div class="section-label">Results</div>
+  <div id="resultsArea">
+    <div style="font-size:12px;color:#456;font-family:'Share Tech Mono',monospace;line-height:1.6;">
+      Load all samples and run the gel to see band patterns, then identify the suspect.
+    </div>
+  </div>
+
+  <div id="verdictArea" style="display:none;margin-top:14px;">
+    <div class="section-label">Step 3 — Your Verdict</div>
+    <button class="verdict-btn" id="v1" onclick="submitVerdict('s1','v1')">Suspect 1 — Alex M.</button>
+    <button class="verdict-btn" id="v2" onclick="submitVerdict('s2','v2')">Suspect 2 — Jordan R.</button>
+    <button class="verdict-btn" id="v3" onclick="submitVerdict('s3','v3')">Suspect 3 — Casey T.</button>
+    <div id="verdictFeedback" style="margin-top:8px;"></div>
+  </div>
+
+  <div id="conceptArea" style="display:none;margin-top:14px;">
+    <div class="section-label">Key Concepts</div>
+    <div style="font-size:11px;color:#456;font-family:'Share Tech Mono',monospace;line-height:1.7;">
+      <div style="color:#89aac8;margin-bottom:4px;">Why do bands form?</div>
+      DNA fragments separate by size as they move through the agarose gel matrix under electric current.
+      <br><br>
+      <div style="color:#89aac8;margin-bottom:4px;">What makes a match?</div>
+      Identical band positions across lanes = same STR (short tandem repeat) profile = same DNA source.
+      <br><br>
+      <div style="color:#89aac8;margin-bottom:4px;">Real-world connection:</div>
+      The FBI's CODIS database compares 20 STR loci to uniquely identify individuals. A full profile match probability is less than 1 in a quadrillion.
+      <br><br>
+      <div style="color:#89aac8;margin-bottom:4px;">What does voltage affect?</div>
+      Higher voltage moves fragments faster but can cause band distortion. Forensic labs optimize voltage for accuracy over speed.
+    </div>
+  </div>
+
+  <div style="margin-top:20px;">
+    <div class="section-label">Discussion Questions</div>
+    <div style="font-size:11px;color:#456;font-family:'Share Tech Mono',monospace;line-height:1.7;">
+      1. Why is the DNA ladder included in every gel run?<br><br>
+      2. If two suspects share one band position, does that mean they are related? Explain.<br><br>
+      3. What are the limitations of DNA evidence in court?<br><br>
+      4. How does the Innocence Project use DNA evidence to exonerate wrongfully convicted people?
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const GEL_W=520,GEL_H=340,WELL_Y=28;
+const LANES=[
+  {id:'ladder',label:'Ladder',x:54},
+  {id:'scene', label:'Scene', x:130},
+  {id:'s1',    label:'S1',    x:234},
+  {id:'s2',    label:'S2',    x:338},
+  {id:'s3',    label:'S3',    x:442},
+];
+const GUILTY='s2';
+const LADDER_BANDS=[3000,2000,1500,1000,800,600,400,200];
+const SCENE_BANDS=[2000,1000,600,200];
+const S1_BANDS=[3000,1500,800,400];
+const S2_BANDS=[2000,1000,600,200];
+const S3_BANDS=[1500,800,400,200];
+
+function bpToY(bp){
+  const logMin=Math.log(200),logMax=Math.log(3000);
+  const t=(Math.log(bp)-logMin)/(logMax-logMin);
+  return WELL_Y+20+(1-t)*(GEL_H-WELL_Y-40);
+}
+
+let loaded={ladder:true,scene:false,s1:false,s2:false,s3:false};
+let ran=false,animFrame=null,animProgress=0,verdictSubmitted=false;
+
+const canvas=document.getElementById('gel');
+const ctx=canvas.getContext('2d');
+
+function roundRect(c,x,y,w,h,r){
+  c.beginPath();
+  c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.arcTo(x+w,y,x+w,y+r,r);
+  c.lineTo(x+w,y+h-r);c.arcTo(x+w,y+h,x+w-r,y+h,r);
+  c.lineTo(x+r,y+h);c.arcTo(x,y+h,x,y+h-r,r);
+  c.lineTo(x,y+r);c.arcTo(x,y,x+r,y,r);
+  c.closePath();
+}
+
+function drawBase(){
+  ctx.clearRect(0,0,GEL_W,GEL_H);
+  ctx.fillStyle='#080c10';ctx.fillRect(0,0,GEL_W,GEL_H);
+  ctx.strokeStyle='#0d1520';ctx.lineWidth=0.5;
+  for(let y=40;y<GEL_H;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(GEL_W,y);ctx.stroke();}
+  ctx.fillStyle='#0d1a26';ctx.fillRect(0,0,GEL_W,WELL_Y+10);
+  ctx.strokeStyle='#1a3050';ctx.lineWidth=1;ctx.strokeRect(0,0,GEL_W,WELL_Y+10);
+  LANES.forEach(lane=>{
+    const isLoaded=loaded[lane.id];
+    ctx.fillStyle=isLoaded?'#1a4060':'#0f1e2e';
+    ctx.strokeStyle=isLoaded?'#44aaff':'#1a3050';
+    ctx.lineWidth=1;
+    roundRect(ctx,lane.x-18,4,36,WELL_Y-2,3);
+    ctx.fill();ctx.stroke();
+    ctx.fillStyle=isLoaded?'#44aaff':'#2a4060';
+    ctx.font='bold 10px Share Tech Mono, monospace';
+    ctx.textAlign='center';
+    ctx.fillText(lane.label,lane.x,WELL_Y+8);
+  });
+  LADDER_BANDS.forEach(bp=>{
+    const y=bpToY(bp);
+    ctx.strokeStyle='#1a3050';ctx.lineWidth=0.5;ctx.setLineDash([2,4]);
+    ctx.beginPath();ctx.moveTo(30,y);ctx.lineTo(GEL_W,y);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#2a5070';ctx.font='9px Share Tech Mono, monospace';
+    ctx.textAlign='right';
+    ctx.fillText(bp>=1000?(bp/1000)+'k':bp+'bp',28,y+3);
+  });
+}
+
+function drawBands(progress){
+  const bandData={
+    ladder:LADDER_BANDS,
+    scene: loaded.scene?SCENE_BANDS:[],
+    s1:    loaded.s1?S1_BANDS:[],
+    s2:    loaded.s2?S2_BANDS:[],
+    s3:    loaded.s3?S3_BANDS:[],
+  };
+  LANES.forEach(lane=>{
+    bandData[lane.id].forEach(bp=>{
+      const finalY=bpToY(bp);
+      const startY=WELL_Y+14;
+      const currentY=startY+(finalY-startY)*progress;
+      const isScene=lane.id==='scene';
+      const color=isScene?'#44ffaa':lane.id==='ladder'?'#88cc44':'#44aaff';
+      ctx.save();
+      ctx.shadowColor=color;ctx.shadowBlur=progress===1?8:4;
+      ctx.strokeStyle=color;ctx.lineWidth=progress===1?2.5:1.5;
+      ctx.globalAlpha=0.3+progress*0.7;
+      ctx.beginPath();ctx.moveTo(lane.x-16,currentY);ctx.lineTo(lane.x+16,currentY);ctx.stroke();
+      ctx.restore();
+    });
+  });
+}
+
+function animate(start){
+  const voltage=parseInt(document.getElementById('voltage').value);
+  const duration=2000-(voltage-50)*8;
+  const elapsed=Date.now()-start;
+  animProgress=Math.min(elapsed/duration,1);
+  drawBase();drawBands(animProgress);
+  if(animProgress<1){
+    animFrame=requestAnimationFrame(()=>animate(start));
+    document.getElementById('runTimer').textContent='● RUNNING...';
+    document.getElementById('statusBar').textContent='● ELECTROPHORESIS RUNNING';
+  } else {
+    ran=true;
+    document.getElementById('runTimer').textContent='✓ COMPLETE';
+    document.getElementById('statusBar').textContent='✓ GEL COMPLETE — ANALYZE RESULTS';
+    showResults();
+  }
+}
+
+function loadSample(id){
+  if(ran)return;
+  loaded[id]=true;
+  document.getElementById('dot-'+id).style.background='#22aa44';
+  document.getElementById('item-'+id).classList.add('loaded');
+  const btn=document.getElementById('btn-'+id);
+  btn.textContent='✓';btn.classList.add('done');btn.disabled=true;
+  drawBase();drawBands(0);
+  const allLoaded=loaded.scene&&loaded.s1&&loaded.s2&&loaded.s3;
+  document.getElementById('runBtn').disabled=!allLoaded;
+  if(allLoaded){
+    document.getElementById('runTimer').textContent='READY TO RUN';
+    document.getElementById('statusBar').textContent='● ALL SAMPLES LOADED — READY';
+    document.getElementById('s1').classList.remove('active');
+    document.getElementById('s1').classList.add('done');
+    document.getElementById('s2').classList.add('active');
+  }
+}
+
+function runGel(){
+  if(ran)return;
+  document.getElementById('runBtn').disabled=true;
+  document.getElementById('s2').classList.remove('active');
+  document.getElementById('s2').classList.add('done');
+  document.getElementById('s3').classList.add('active');
+  animate(Date.now());
+}
+
+function showResults(){
+  document.getElementById('analysisBox').style.display='block';
+  drawAnalysis();
+  document.getElementById('resultsArea').innerHTML=`
+    <div class="result-box">
+      <strong style="color:#c8d8e8;">Bands detected:</strong><br>
+      Scene: <span style="color:#44ffaa;">2000, 1000, 600, 200 bp</span><br><br>
+      S1 — Alex: <span style="color:#44aaff;">3000, 1500, 800, 400 bp</span><br>
+      S2 — Jordan: <span style="color:#44aaff;">2000, 1000, 600, 200 bp</span><br>
+      S3 — Casey: <span style="color:#44aaff;">1500, 800, 400, 200 bp</span><br><br>
+      <span style="color:#89aac8;">Compare each suspect lane to the scene lane. Which bands align exactly?</span>
+    </div>
+  `;
+  document.getElementById('verdictArea').style.display='block';
+  document.getElementById('conceptArea').style.display='block';
+  document.getElementById('s3').classList.remove('active');
+  document.getElementById('s3').classList.add('done');
+}
+
+function drawAnalysis(){
+  const ac=document.getElementById('analysisCanvas');
+  const ax=ac.getContext('2d');
+  ax.clearRect(0,0,488,80);
+  ax.fillStyle='#080c10';ax.fillRect(0,0,488,80);
+  const samples=[
+    {label:'Scene',    bands:SCENE_BANDS, color:'#44ffaa'},
+    {label:'S1-Alex',  bands:S1_BANDS,    color:'#44aaff'},
+    {label:'S2-Jordan',bands:S2_BANDS,    color:'#44aaff'},
+    {label:'S3-Casey', bands:S3_BANDS,    color:'#44aaff'},
+  ];
+  function bpToX(bp){
+    const t=(Math.log(bp)-Math.log(200))/(Math.log(3000)-Math.log(200));
+    return 10+t*440;
+  }
+  samples.forEach((s,i)=>{
+    const y=8+i*17;
+    ax.fillStyle='#2a4060';ax.font='9px Share Tech Mono, monospace';ax.textAlign='left';
+    ax.fillText(s.label,2,y+9);
+    s.bands.forEach(bp=>{
+      const x=bpToX(bp)+55;
+      ax.strokeStyle=s.color;ax.lineWidth=2;
+      ax.shadowColor=s.color;ax.shadowBlur=4;
+      ax.beginPath();ax.moveTo(x,y);ax.lineTo(x,y+12);ax.stroke();
+      ax.shadowBlur=0;
+    });
+  });
+}
+
+function submitVerdict(suspect,btnId){
+  if(verdictSubmitted)return;
+  const correct=suspect===GUILTY;
+  document.getElementById(btnId).classList.add(correct?'selected-correct':'selected-wrong');
+  document.getElementById('verdictFeedback').innerHTML=correct
+    ?`<div class="result-box correct">✓ Correct! Jordan R.'s DNA matches the crime scene at all 4 loci: 2000, 1000, 600, and 200 bp. The evidence is conclusive.</div>`
+    :`<div class="result-box wrong">✗ Not quite. Re-examine the band positions carefully. Look for exact alignment at all 4 positions between the scene lane and each suspect lane.</div>`;
+  if(correct){
+    verdictSubmitted=true;
+    document.getElementById('statusBar').textContent='✓ CASE CLOSED — DNA MATCH CONFIRMED';
+  }
+}
+
+function resetLab(){
+  cancelAnimationFrame(animFrame);
+  ran=false;animProgress=0;verdictSubmitted=false;
+  loaded={ladder:true,scene:false,s1:false,s2:false,s3:false};
+  ['scene','s1','s2','s3'].forEach(id=>{
+    document.getElementById('dot-'+id).style.background='#2a4060';
+    document.getElementById('item-'+id).classList.remove('loaded');
+    const btn=document.getElementById('btn-'+id);
+    btn.textContent='LOAD';btn.classList.remove('done');btn.disabled=false;
+  });
+  document.getElementById('runBtn').disabled=true;
+  document.getElementById('runTimer').textContent='WAITING FOR SAMPLES';
+  document.getElementById('statusBar').textContent='● SYSTEM READY';
+  document.getElementById('analysisBox').style.display='none';
+  document.getElementById('verdictArea').style.display='none';
+  document.getElementById('conceptArea').style.display='none';
+  document.getElementById('resultsArea').innerHTML='<div style="font-size:12px;color:#456;font-family:\'Share Tech Mono\',monospace;line-height:1.6;">Load all samples and run the gel to see band patterns, then identify the suspect.</div>';
+  ['s1','s2','s3'].forEach(i=>{document.getElementById(i).className='step-dot';});
+  document.getElementById('s1').classList.add('active');
+  ['v1','v2','v3'].forEach(i=>{document.getElementById(i).className='verdict-btn';});
+  document.getElementById('verdictFeedback').innerHTML='';
+  drawBase();drawBands(0);
+}
+
+document.getElementById('voltage').addEventListener('input',function(){
+  document.getElementById('voltVal').textContent=this.value+'V';
+});
+
+drawBase();drawBands(0);
+</script>
+</body>
+</html>
